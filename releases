@@ -1,0 +1,536 @@
+@echo off
+setlocal EnableDelayedExpansion
+title fsociety.dat
+color 0A
+mode con: cols=90 lines=52
+
+:: ===================== EDIT THESE IF NEEDED =====================
+set "SKLAUNCHER=%USERPROFILE%\Desktop\SKlauncher-4.0.jar"
+set "GOREBOX_STEAM_ID=PUT_GOREBOX_STEAM_APPID_HERE"
+set "LOSSLESS_STEAM_ID=993090"
+set "PASSWORD=hamaisthegoat"
+set "DISCORD_INVITE=https://discord.gg/FJ9ykJGb"
+set "YT_VIDEO=https://www.youtube.com/watch?v=u1BTaKWO4s8&t"
+:: ================================================================
+
+:: ================================================================
+::                  PASSWORD  (the only checkpoint)
+:: ================================================================
+:password
+if not defined attempts set "attempts=3"
+cls
+call :header
+echo.
+echo   [ AUTHENTICATION REQUIRED ]    Attempts remaining: !attempts!
+echo.
+set "pw="
+<nul set /p "=  root@fsociety:~# password> "
+for /f "delims=" %%p in ('powershell -NoProfile -Command "$p=Read-Host -AsSecureString; [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($p))"') do set "pw=%%p"
+if "!pw!"=="!PASSWORD!" goto pw_ok
+set /a attempts-=1
+color 0C
+echo.
+echo   [x] ACCESS DENIED. Intrusion logged.
+call :delay 2
+color 0A
+if !attempts! LEQ 0 goto lockout
+goto password
+
+:pw_ok
+echo.
+echo   [+] Access granted. Welcome back, Elliot.
+call :delay 2
+goto menu
+
+:lockout
+cls
+color 0C
+echo.
+echo   ############################################
+echo   #                                          #
+echo   #      SYSTEM LOCKED.  GET OUT.            #
+echo   #                                          #
+echo   ############################################
+echo.
+call :delay 4
+exit /b
+
+:: ================================================================
+::                            MENU
+:: ================================================================
+:menu
+cls
+call :header
+echo.
+echo   ======================== MAIN MENU ========================
+echo.
+echo    [ 1] Gore Box                   [25] Sleep
+echo    [ 2] Roblox                     [26] Cancel shutdown
+echo    [ 3] Roblox Studio              [27] Lock Windows
+echo    [ 4] SKLauncher 4.0             [28] Log off
+echo    [ 5] Chess.com                  [29] Command Prompt
+echo    [ 6] Discord app                [30] PowerShell
+echo    [ 7] Steam                      [31] Control Panel
+echo    [ 8] Lossless Scaling           [32] Settings
+echo    [ 9] YouTube                    [33] File Explorer
+echo    [10] Watch YouTube video        [34] Paint
+echo    [11] My Discord server          [35] Snipping Tool
+echo    [12] Task Manager               [36] Device Manager
+echo    [13] Notepad                    [37] Disk Cleanup
+echo    [14] Calculator                 [38] Windows Update
+echo    [15] System info                [39] Speed test
+echo    [16] IP address                 [40] Ping test
+echo    [17] Matrix rain                [41] Wi-Fi networks
+echo    [18] Change color               [42] Flush DNS
+echo    [19] Motherboard info           [43] Battery report
+echo    [20] Live CPU and RAM           [44] Disk space
+echo    [21] Resource Monitor           [45] Clear temp files
+echo    [22] Performance Monitor        [46] Downloads folder
+echo    [23] Shut down                  [47] Desktop folder
+echo    [24] Restart                    [48] Google Translate
+echo.
+echo    [A] Launch EVERYTHING     [L] Lock terminal     [X] Exit
+echo.
+set "opt="
+set /p "opt=  root@fsociety:~# select> "
+for %%n in (1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 A L X) do (
+    if /i "!opt!"=="%%n" goto o_%%n
+)
+echo.
+echo   [x] Invalid option.
+call :delay 2
+goto menu
+
+:: ---------------------- GAMES ----------------------
+:o_1
+call :loadbar "Gore Box"
+call :launch_gorebox
+goto back
+
+:o_2
+call :loadbar "Roblox"
+start "" "roblox://"
+goto back
+
+:o_3
+call :loadbar "Roblox Studio"
+start "" "roblox-studio:"
+goto back
+
+:o_4
+call :loadbar "SKLauncher 4.0"
+call :launch_sk
+goto back
+
+:o_5
+call :loadbar "Chess.com"
+start "" "https://www.chess.com"
+goto back
+
+:: ---------------------- APPS / LINKS ----------------------
+:o_6
+call :loadbar "Discord"
+call :launch_discord
+goto back
+
+:o_7
+call :loadbar "Steam"
+start "" "steam://open/main"
+goto back
+
+:o_8
+call :loadbar "Lossless Scaling"
+start "" "steam://rungameid/%LOSSLESS_STEAM_ID%"
+goto back
+
+:o_9
+call :loadbar "YouTube"
+start "" "https://www.youtube.com"
+goto back
+
+:o_10
+call :loadbar "YouTube video"
+start "" "%YT_VIDEO%"
+goto back
+
+:o_11
+call :loadbar "Discord server"
+start "" "%DISCORD_INVITE%"
+goto back
+
+:: ---------------------- TOOLS ----------------------
+:o_12
+call :loadbar "Task Manager"
+start "" taskmgr
+goto back
+
+:o_13
+call :loadbar "Notepad"
+start "" notepad
+goto back
+
+:o_14
+call :loadbar "Calculator"
+start "" calc
+goto back
+
+:o_15
+cls
+call :header
+echo.
+echo   [*] Gathering system intel...
+echo.
+systeminfo | findstr /B /C:"OS Name" /C:"OS Version" /C:"System Type" /C:"Total Physical Memory" /C:"Host Name"
+goto pausemenu
+
+:o_16
+cls
+call :header
+echo.
+echo   [*] Tracing local network...
+echo.
+ipconfig | findstr /C:"IPv4" /C:"Default Gateway"
+goto pausemenu
+
+:o_17
+cls
+echo   Matrix rain starting...
+call :delay 2
+for /l %%i in (1,1,60) do (
+    set "line="
+    for /l %%j in (1,1,45) do (
+        set /a r=!random! %% 2
+        set "line=!line!!r! "
+    )
+    echo !line!
+    ping -n 1 127.0.0.1 >nul
+)
+goto menu
+
+:o_18
+cls
+call :header
+echo.
+echo   Pick a color:
+echo     [1] Hacker green
+echo     [2] Blood red
+echo     [3] Ice blue
+echo     [4] Purple
+echo     [5] White on black
+echo.
+set "col="
+set /p "col=  > "
+if "!col!"=="1" color 0A
+if "!col!"=="2" color 0C
+if "!col!"=="3" color 0B
+if "!col!"=="4" color 0D
+if "!col!"=="5" color 0F
+goto menu
+
+:: ---------------------- SYSTEM INFO ----------------------
+:o_19
+cls
+call :header
+echo.
+echo   [*] Reading motherboard and BIOS info...
+echo.
+powershell -NoProfile -Command "Get-CimInstance Win32_BaseBoard | Format-List Manufacturer,Product,Version,SerialNumber; Get-CimInstance Win32_BIOS | Format-List Manufacturer,SMBIOSBIOSVersion,ReleaseDate"
+goto pausemenu
+
+:o_20
+cls
+call :header
+echo.
+echo   [*] Live performance monitor, runs for 30 seconds...
+echo.
+powershell -NoProfile -Command "for($i=0;$i -lt 30;$i++){ $cpu=(Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average; $os=Get-CimInstance Win32_OperatingSystem; $used=[math]::Round(($os.TotalVisibleMemorySize-$os.FreePhysicalMemory)/1MB,1); $tot=[math]::Round($os.TotalVisibleMemorySize/1MB,1); Write-Host ('  CPU: '+$cpu+' pct     RAM: '+$used+' / '+$tot+' GB'); Start-Sleep 1 }"
+goto pausemenu
+
+:o_21
+call :loadbar "Resource Monitor"
+start "" resmon
+goto back
+
+:o_22
+call :loadbar "Performance Monitor"
+start "" perfmon
+goto back
+
+:: ---------------------- POWER ----------------------
+:o_23
+echo.
+choice /c YN /m "  SHUT DOWN the laptop in 10 seconds"
+if errorlevel 2 goto menu
+shutdown /s /t 10
+echo.
+echo   [+] Shutting down in 10 seconds. Use option 26 to cancel.
+call :delay 3
+goto menu
+
+:o_24
+echo.
+choice /c YN /m "  RESTART the laptop in 10 seconds"
+if errorlevel 2 goto menu
+shutdown /r /t 10
+echo.
+echo   [+] Restarting in 10 seconds. Use option 26 to cancel.
+call :delay 3
+goto menu
+
+:o_25
+echo.
+choice /c YN /m "  Put the laptop to SLEEP now"
+if errorlevel 2 goto menu
+rundll32.exe powrprof.dll,SetSuspendState 0,1,0
+goto menu
+
+:o_26
+shutdown /a
+echo.
+echo   [+] Pending shutdown or restart cancelled, if there was one.
+call :delay 3
+goto menu
+
+:o_27
+rundll32.exe user32.dll,LockWorkStation
+goto menu
+
+:o_28
+echo.
+choice /c YN /m "  LOG OFF Windows now"
+if errorlevel 2 goto menu
+shutdown /l
+goto menu
+
+:: ---------------------- EXTRA OPTIONS ----------------------
+:o_29
+call :loadbar "Command Prompt"
+start "" cmd
+goto back
+
+:o_30
+call :loadbar "PowerShell"
+start "" powershell
+goto back
+
+:o_31
+call :loadbar "Control Panel"
+start "" control
+goto back
+
+:o_32
+call :loadbar "Settings"
+start "" "ms-settings:"
+goto back
+
+:o_33
+call :loadbar "File Explorer"
+start "" explorer
+goto back
+
+:o_34
+call :loadbar "Paint"
+start "" mspaint
+goto back
+
+:o_35
+call :loadbar "Snipping Tool"
+start "" "ms-screenclip:"
+goto back
+
+:o_36
+call :loadbar "Device Manager"
+start "" devmgmt.msc
+goto back
+
+:o_37
+call :loadbar "Disk Cleanup"
+start "" cleanmgr
+goto back
+
+:o_38
+call :loadbar "Windows Update"
+start "" "ms-settings:windowsupdate"
+goto back
+
+:o_39
+call :loadbar "Speed test"
+start "" "https://fast.com"
+goto back
+
+:o_40
+cls
+call :header
+echo.
+echo   [*] Pinging 8.8.8.8...
+echo.
+ping -n 4 8.8.8.8
+goto pausemenu
+
+:o_41
+cls
+call :header
+echo.
+echo   [*] Scanning Wi-Fi networks...
+echo.
+netsh wlan show networks
+goto pausemenu
+
+:o_42
+echo.
+ipconfig /flushdns
+goto pausemenu
+
+:o_43
+cls
+call :header
+echo.
+echo   [*] Generating battery report...
+powercfg /batteryreport /output "%USERPROFILE%\battery-report.html"
+start "" "%USERPROFILE%\battery-report.html"
+goto pausemenu
+
+:o_44
+cls
+call :header
+echo.
+echo   [*] Disk space...
+echo.
+powershell -NoProfile -Command "Get-PSDrive -PSProvider FileSystem | Format-Table Name,@{n='UsedGB';e={[math]::Round($_.Used/1GB,1)}},@{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}} -AutoSize"
+goto pausemenu
+
+:o_45
+echo.
+choice /c YN /m "  Delete temporary files"
+if errorlevel 2 goto menu
+del /q /f /s "%TEMP%\*" >nul 2>&1
+for /d %%d in ("%TEMP%\*") do rd /s /q "%%d" >nul 2>&1
+echo.
+echo   [+] Temp files cleaned. Files in use were skipped.
+call :delay 3
+goto menu
+
+:o_46
+call :loadbar "Downloads folder"
+start "" "%USERPROFILE%\Downloads"
+goto back
+
+:o_47
+call :loadbar "Desktop folder"
+start "" "%USERPROFILE%\Desktop"
+goto back
+
+:o_48
+call :loadbar "Google Translate"
+start "" "https://translate.google.com"
+goto back
+
+:: ---------------------- SPECIAL ----------------------
+:o_A
+echo.
+choice /c YN /m "  Launch EVERYTHING at once"
+if errorlevel 2 goto menu
+call :loadbar "Gore Box"
+call :launch_gorebox
+call :loadbar "Chess.com"
+start "" "https://www.chess.com"
+call :loadbar "SKLauncher 4.0"
+call :launch_sk
+call :loadbar "Discord"
+call :launch_discord
+call :loadbar "Steam"
+start "" "steam://open/main"
+call :loadbar "Lossless Scaling"
+start "" "steam://rungameid/%LOSSLESS_STEAM_ID%"
+call :loadbar "Roblox"
+start "" "roblox://"
+goto back
+
+:o_L
+set "attempts=3"
+goto password
+
+:o_X
+cls
+echo.
+echo   [*] Wiping traces...
+call :delay 1
+echo   [*] Closing backdoors...
+call :delay 1
+echo   [*] Goodbye, friend.
+call :delay 2
+exit /b
+
+:back
+echo.
+echo   [+] Done. Returning to menu...
+call :delay 2
+goto menu
+
+:pausemenu
+echo.
+pause
+goto menu
+
+:: ================================================================
+::                           HELPERS
+:: ================================================================
+:header
+echo.
+echo                    _____    ___    _____
+echo               ____/ ____\  (   )  /____ \____
+echo              / __/ /___/    \_/    \___\ \__ \
+echo             / / /  / /   .---------.   \ \  \ \
+echo            ( ( (  ( (    I  \   /  I    ) )  ) )
+echo             \ \ \  \ \   I   \_/   I   / /  / /
+echo              \_\_\__\_\  I   /_\   I  /_/__/_/
+echo                  \___\   '---------'  /___/
+echo                        ___/ I   I \___
+echo                       I_I_I_I_I_I_I_I
+echo.
+echo                     REPUBLIC OF IRAQ
+echo                 =========================
+echo                       ALLAH  AKBAR
+echo                 =========================
+echo            "Hello, friend."          [ mr_robot.exe ]
+exit /b
+
+:delay
+ping -n %~1 127.0.0.1 >nul
+exit /b
+
+:loadbar
+echo.
+<nul set /p "=  [+] Launching %~1 "
+for /l %%i in (1,1,12) do (
+    <nul set /p "=#"
+    ping -n 1 127.0.0.1 >nul
+)
+echo  [DONE]
+exit /b
+
+:launch_gorebox
+if "%GOREBOX_STEAM_ID%"=="PUT_GOREBOX_STEAM_APPID_HERE" (
+    echo   [-] Gore Box App ID not set, opening Steam store search instead
+    start "" "https://store.steampowered.com/search/?term=gorebox"
+) else (
+    start "" "steam://rungameid/%GOREBOX_STEAM_ID%"
+)
+exit /b
+
+:launch_sk
+if exist "%SKLAUNCHER%" (
+    start "" javaw -jar "%SKLAUNCHER%"
+) else (
+    echo   [-] SKLauncher not found at: %SKLAUNCHER%
+    echo   [-] Edit the SKLAUNCHER path at the top of run.bat
+)
+exit /b
+
+:launch_discord
+if exist "%LOCALAPPDATA%\Discord\Update.exe" (
+    start "" "%LOCALAPPDATA%\Discord\Update.exe" --processStart Discord.exe
+) else (
+    start "" "https://discord.com/app"
+)
+exit /b
